@@ -1,4 +1,5 @@
 import sys, pathlib
+from urllib.parse import unquote
 from html.parser import HTMLParser
 root = pathlib.Path(__file__).parent
 errs = []
@@ -15,7 +16,7 @@ class P(HTMLParser):
             if not v or v.startswith(('#', 'mailto:')): continue
             if v.startswith('http'):
                 if k == 'src' or t == 'link': errs.append('ressource externe : ' + v)
-            elif not (root / v).exists(): errs.append('fichier manquant : ' + v)
+            elif not (root / unquote(v.split('#')[0].split('?')[0])).exists(): errs.append('fichier manquant : ' + v)
 p = P(); p.feed((root / 'index.html').read_text(encoding='utf-8'))
 if not p.csp: errs.append('CSP absente')
 print('\n'.join(errs) or 'OK'); sys.exit(1 if errs else 0)
